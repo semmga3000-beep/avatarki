@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Набор с ником</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.4 -apple-system,system-ui,sans-serif;background:#0d1020;color:#fff}
+main{max-width:420px;margin:auto;padding:16px;text-align:center}
+h1{font-size:24px;margin-bottom:12px}
+input{width:100%;font-size:18px;padding:13px;border-radius:12px;border:0;text-align:center}
+.s{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.f{grid-template-columns:1fr 1fr 1fr}
+button{font:600 16px inherit;font-family:inherit;padding:12px;border-radius:12px;border:2px solid #3a4270;background:#1a1f3a;color:#fff}
+button.on{border-color:#8fd0ff;background:#24406b}
+#new{width:100%;margin-bottom:12px}
+img{max-width:100%;max-height:560px;border-radius:22px;display:block;margin:0 auto 10px}
+p{font-size:15px;color:#b9c2e8}
+</style></head><body><main>
+<h1>❄ Набор с вашим ником</h1>
+<input id="t" maxlength="16" placeholder="Напишите ник" aria-label="Ник">
+<div class="s f" id="f"></div>
+<div class="s" id="s"></div>
+<button id="new">🎲 Другой вариант</button>
+<img id="o" alt="Ваша картинка">
+<input id="k" placeholder="Ключ доступа" aria-label="Ключ" autocapitalize="characters" autocorrect="off">
+<button id="go" style="width:100%;margin:8px 0">Включить ключ</button>
+<p id="m" style="margin-bottom:8px">Без ключа на картинке надпись «ПРИМЕР».</p>
+<p>Чтобы сохранить: задержите палец на картинке и выберите «Сохранить в Фото».</p>
+</main>
+<script>
+const KEYS={"6869235f3409534321eb6b76e66475b199b0d9a31767092267a116c12c5798f6": 7, "e4bbf46cb942c24775a48ca0841688b5083e7b348ab8fd494c04311d29d9a0e5": 7, "915ea8820cba25649220be5bebe22473a2777100125b3cff12abee38ba902f4f": 7, "737c52388cf4316561abb3bb6a1562b509fda523d286d837068f5e11ec05bbf5": 7, "0819cf349e721cdcf57e6c214448b8f0b682b83867231e05d31ca3068cdaa171": 7, "3d6c5d9949a50fe20444629d761f078d0433402a1442081ca5e4c67a97257888": 7, "a2a22f6698d1e27b8d298d5f2a4a3dd1c9e721b614a34b638b803c5846567a87": 7, "17a75d89f04db9b26d5b479249d469296e44060e801734570676445ec1dd2268": 7, "ea542489c8427f9e09007fa8ac2b749cccd823e11ad26049c50d2f2c964c9a93": 7, "22c1aba3469ac6fa441c33b20d52a5044458ebdaa236320a572a935d65590857": 7, "36a6e902dd52d479b73688e92ef46ef80697284438054a3767f94a75cd083417": 30, "da248c7ce39ee29a31e49b5e7bf6c3ed6731d4eeb06afbb880da9874d0135470": 30, "72e1fa7b03f4674d086c8dbf43a333c37f17bc1a1b2fb08e0e474beba0939adf": 30, "23fa54f6ee59d10851478a1610e0f1513fc893584b4e7295e58ce62ccc3a3a5c": 30, "0b49ad266139285e4c4b24a33fc6ed1288c2a376f7c1ee9adde9a31388895ad8": 30, "d6249ca90e7985c1f724ed4e488d23051ec3f0b64ba06d127a18f6e66aba07ce": 30, "7d39d7d63ad44e15c9d671156f7fbf6e48098425e8397e1f4472a97ea08153c7": 30, "9c6b6e33fe4a3cbfe61b2f7e1317c9b5671c2fb36bc698d62f09f7e53b4b090f": 30, "f47d5ecf5bddc9af5dbc9b86ca7c00250eb1e7062f7fff8b93326a10c0121572": 30, "8f67274a262b04e1ea9bd0c7f2e4f1e021f164331a469d168363a14f41642b6e": 30, "97aacc3998dfc99d35ba3d078ff28de1bf4c07ffde43297b60876943940af465": 90, "3203a50c367fc00cb685c8e4d1fecd4271fbda433297263f012c18782943f53c": 90, "a6363572955eb9c29b644f8015146d5e740bb9d315347dd29f4eaed4aa839faa": 90, "37be2914c1b7e3eab07c81391be67cea6a68e214d18a0eff59482508bcd48d1b": 90, "2e8197f4879d1f50f016c1704fb972002c8358598a5d84f1679cd72900b4a5c2": 90, "d5122bf86040e8933dff71a3c0579ec170198ab87f53a976758382fda9071b5c": 90, "93c0595794d5de684b34d55f43bcce8fe3098b4616c286bac7e86a1b00d4966d": 90, "9e56ecc52904637aaa41614e5f13d1dfc1a566b9003b7d2af98c05aabb5f94f9": 90, "6e0dbb4af656134671744da951593d4e721f4483d38b565e96ea15f31e8b0266": 90, "4c8999ff908234f8b39c5f497ba6c100592276ebb656510ca9d111b54e31fa3c": 90};
+let until=0;
+const F=[["Аватарка",1080,1080],["Баннер",1590,530],["Обои",1170,2532]];
+let W=1080,H=1080,fm=0;const c=document.createElement("canvas");const x=c.getContext("2d");
+const S=[["Ночь","#050a24","#27457a","#dfe9ff","#1c2c55","#0b1330"],
+["Сияние","#03131c","#0e3b46","#c9fff0","#123a40","#061a22"],
+["Закат","#2a1650","#f08a6b","#fff0e0","#5a3468","#241440"],
+["Мороз","#7fb2e5","#e8f4ff","#ffffff","#8aa9cf","#3f5f8c"]];
+let st=0,seed=7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function hills(y,h,col){x.fillStyle=col;x.beginPath();x.moveTo(0,H);x.lineTo(0,y);
+ for(let i=0;i<=8;i++)x.lineTo(i*W/7,y-rnd()*h);x.lineTo(W,H);x.fill()}
+function tree(px,py,s,col){x.fillStyle=col;for(let i=0;i<3;i++){x.beginPath();const t=py-s*(1.9-i*.5);
+ x.moveTo(px,t);x.lineTo(px-s*(.35+i*.12),t+s*.85);x.lineTo(px+s*(.35+i*.12),t+s*.85);x.fill()}
+ x.fillRect(px-s*.06,py-s*.1,s*.12,s*.2)}
+let base=Date.now()%100000+1;
+function draw(){
+ [,W,H]=F[fm];c.width=W;c.height=H;
+ seed=base;const [,a,b,snow,far,near]=S[st];const u=Math.min(W,H*1.2)/1170;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(.75,b);x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(st==1)for(let k=0;k<4;k++){x.strokeStyle=["#3dffb055","#4fd8ff44","#a678ff33","#3dffb033"][k];x.lineWidth=H*.045;x.filter="blur("+H*.016+"px)";
+  x.beginPath();const y=H*(.2+k*.07);x.moveTo(-100,y);x.bezierCurveTo(W*.25,y-H*.16*rnd(),W*.7,y+H*.16*rnd(),W+130,y-H*.08*rnd());x.stroke();x.filter="none"}
+ x.fillStyle=snow;
+ if(st!=3){x.beginPath();x.arc(W*(.2+rnd()*.6),H*(st==2?.62:.2),u*(st==2?190:100),0,7);x.fill()}
+ for(let i=0;i<450;i++){x.globalAlpha=.25+rnd()*.7;x.beginPath();x.arc(rnd()*W,rnd()*H,(1+rnd()*(i<30?10:4))*Math.max(u,.5),0,7);x.fill()}
+ x.globalAlpha=1;
+ hills(H*.77,H*.12,far);hills(H*.86,H*.08,near);
+ const n=Math.round(16*Math.max(1,W/H));
+ for(let i=0;i<n;i++)tree(rnd()*W,H*(.85+i/n*.13),(90+rnd()*150)*u,st==3?"#24466f":"#050b18");
+ hills(H*.975,H*.03,st==3?"#fff":"#dbe6fa");
+ const t=document.getElementById("t").value.trim()||"ВАШ НИК";
+ let f=fm==2?190:fm==1?170:200;x.textAlign="center";x.textBaseline="middle";
+ do{x.font=`800 ${f}px -apple-system,system-ui,sans-serif`;f-=5}while(x.measureText(t).width>W-160&&f>40);
+ x.shadowColor=st==3?"#1d3b66":"#000a";x.shadowBlur=30;x.fillStyle="#fff";x.fillText(t,W/2,H*(fm==2?.494:.47));x.shadowBlur=0;
+ if(Date.now()>=until){x.save();x.translate(W/2,H/2);x.rotate(-.5);x.globalAlpha=.55;x.fillStyle="#fff";x.strokeStyle="#000";x.lineWidth=4;
+  x.font=`800 ${Math.round(Math.min(W,H)*.13)}px sans-serif`;const d=Math.max(W,H),q=Math.min(W,H)*.3;
+  for(let y=-d;y<=d;y+=q){x.strokeText("ПРИМЕР   ПРИМЕР   ПРИМЕР",0,y);x.fillText("ПРИМЕР   ПРИМЕР   ПРИМЕР",0,y)}x.restore()}
+ document.getElementById("o").src=c.toDataURL("image/jpeg",.92);
+}
+F.forEach((q,i)=>{const b=document.createElement("button");b.textContent=q[0];if(!i)b.className="on";
+ b.onclick=()=>{fm=i;[...b.parentNode.children].forEach(e=>e.className=e==b?"on":"");draw()};document.getElementById("f").append(b)});
+S.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s[0];if(!i)b.className="on";
+ b.onclick=()=>{st=i;[...b.parentNode.children].forEach(e=>e.className=e==b?"on":"");draw()};document.getElementById("s").append(b)});
+document.getElementById("t").oninput=draw;
+document.getElementById("new").onclick=()=>{base=base*48271%2147483647;draw()};
+async function use(key,saved){
+ const k=key.toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+ const m=document.getElementById("m");
+ if(!Object.hasOwn(KEYS,h)){m.textContent="Такого ключа нет. Проверьте буквы.";return}
+ let all={};try{all=JSON.parse(localStorage.getItem("nabor")||"{}")}catch(e){}
+ const end=all[h]||Date.now()+KEYS[h]*864e5;all[h]=end;
+ try{localStorage.setItem("nabor",JSON.stringify(all));localStorage.setItem("nabor_last",k)}catch(e){}
+ if(Date.now()>=end){if(!saved)m.textContent="Срок этого ключа закончился.";else m.textContent="Срок ключа закончился.";return}
+ until=end;m.textContent="✅ Ключ работает до "+new Date(end).toLocaleDateString("ru-RU");draw()}
+document.getElementById("go").onclick=()=>use(document.getElementById("k").value);
+draw();
+try{const k=localStorage.getItem("nabor_last");if(k)use(k,true)}catch(e){}
+</script></body></html>
